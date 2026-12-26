@@ -1,0 +1,7 @@
+Flask
+joblib
+mediapipe
+numpy
+opencv-contrib-python
+pandas
+scikit-learn
