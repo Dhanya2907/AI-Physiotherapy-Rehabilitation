@@ -1,18 +1,43 @@
-# AI-IPR | AI-powered physiotherapy rehabilitation
+# AI-IPR · Physiotherapy exercise tracking
 
-A Python semester project that uses webcam pose landmarks to track arm raises, knee extensions and sit-to-stand exercises. The movement analyzer follows joint angles over time to count repetitions and generate feedback. SQLite stores local session history.
+![Python](https://img.shields.io/badge/Python-3-24558a) ![MediaPipe](https://img.shields.io/badge/Pose-MediaPipe-007c83) ![OpenCV](https://img.shields.io/badge/Vision-OpenCV-4843a6) ![Flask](https://img.shields.io/badge/Web-Flask-202a44) ![SQLite](https://img.shields.io/badge/Storage-SQLite-26649b)
 
-**Status** — Academic prototype for local demonstration. Use synthetic patient profiles. Clinical performance has not been established.
+AI-IPR uses a webcam to track **arm raises, knee extensions and sit-to-stand movements**. It follows joint angles through each repetition, gives feedback and stores session summaries locally. A separate Random Forest experiment evaluates exercise form in recorded videos.
 
-## How it works
+![Rehabilitation dashboard with sample session totals](docs/dashboard.png)
 
-- **Offline training** — MediaPipe Pose Landmarker extracts pose information from recorded exercises. The aggregation script summarizes each video. A 300-tree Random Forest learns to classify videos as correct or incorrect.
-- **Live tracking** — OpenCV captures frames. The movement analyzer tracks exercise states, repetitions and feedback.
-- **Interfaces** — The Tkinter desktop client and Flask web app provide separate entry points. Run them in separate working copies to isolate their database schemas.
+**Academic prototype** · All screenshots use fictional records. Dashboard percentages describe exercise sessions. The **92.65% offline accuracy** below measures classification on held-out videos. Clinical performance and live classification accuracy remain unverified.
+
+[Interface](#interface) · [Architecture](#architecture) · [Offline evaluation](#offline-evaluation) · [Quick start](#quick-start)
+
+## Interface
+
+| 1 · Register a demo profile | 2 · Choose an exercise |
+| --- | --- |
+| [![Registration form](docs/patients.png)](docs/patients.png) | [![Exercise instructions](docs/exercises.png)](docs/exercises.png) |
+| **3 · Review recent sessions** | **4 · Compare repetitions and session scores** |
+| [![Recent activity](docs/activity.png)](docs/activity.png) | [![Progress history](docs/progress.png)](docs/progress.png) |
+
+## Architecture
+
+```mermaid
+flowchart TD
+  A[Webcam frames] --> B[MediaPipe pose landmarks]
+  B --> C[Joint angles and movement states]
+  C --> D[Repetition count and feedback]
+  D --> E[SQLite session history]
+  E --> F[Progress dashboard]
+  G[Recorded videos] --> H[Pose feature extraction]
+  H --> I[129 statistics per video]
+  I --> J[Random Forest classifier]
+  J --> K[Offline evaluation]
+```
+
+The Flask web app and Tkinter desktop client use different database schemas. Run each in its own working copy.
 
 ## Offline evaluation
 
-The dataset contained 339 video records (174 correct and 165 incorrect). Removing the exercise, label and video columns left 129 features. A stratified split with seed 42 used 271 records for training and 68 for testing.
+A 300-tree Random Forest was trained using scikit-learn. The dataset contained 339 video records (174 correct and 165 incorrect). Removing the exercise, label and video columns left 129 features. A stratified split with seed 42 used 271 records for training and 68 for testing.
 
 | Actual class | Predicted incorrect | Predicted correct |
 | --- | ---: | ---: |
