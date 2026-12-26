@@ -1,4 +1,4 @@
-# AI-IPR · Physiotherapy exercise tracking
+# AI-IPR | AI-Powered Intelligent Physiotherapy Rehabilitation System
 
 ![Python](https://img.shields.io/badge/Python-3-24558a) ![MediaPipe](https://img.shields.io/badge/Pose-MediaPipe-007c83) ![OpenCV](https://img.shields.io/badge/Vision-OpenCV-4843a6) ![Flask](https://img.shields.io/badge/Web-Flask-202a44) ![SQLite](https://img.shields.io/badge/Storage-SQLite-26649b)
 
@@ -76,3 +76,11 @@ Run `python app.py` and visit http://127.0.0.1:5002/ to explore the five web pag
 The Flask prediction path currently resizes a single frame of raw landmark values to the classifier input length. Those values have different meanings from the video statistics used in training. Reuse the training feature extraction and aggregation pipeline and verify feature order before relying on web predictions. Both interfaces still need end-to-end testing.
 
 Keep personal records, video files, feature tables, credentials and local databases out of source control.
+## Future Enhancements
+
+- Integration of Explainable AI (XAI)
+- Personalized exercise recommendations
+- Support for additional rehabilitation exercises
+- Consistent feature extraction for training and live prediction
+- Remote monitoring for physiotherapists
+- Mobile application development
