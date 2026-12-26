@@ -84,3 +84,19 @@ Keep personal records, video files, feature tables, credentials and local databa
 - Consistent feature extraction for training and live prediction
 - Remote monitoring for physiotherapists
 - Mobile application development
+## Project Contribution
+
+This project was developed as an academic team project.
+
+### Dhanya – Lead Developer
+
+Responsible for the complete technical implementation, including:
+
+- System architecture and design
+- Dataset preprocessing and feature extraction
+- Machine learning model development and evaluation
+- MediaPipe pose estimation integration
+- Real-time movement analysis
+- Frontend and backend development
+- Database design and integration
+- Testing and debugging
