@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Live AI Detection</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Times New Roman", serif;
+    background: #F4F7FB;
+    color: #172554;
+    min-height: 100vh;
+}
+
+.page {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ================= SIDEBAR ================= */
+
+.sidebar {
+    width: 245px;
+    background: #172554;
+    color: white;
+    padding: 28px 18px;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: bold;
+    margin-bottom: 35px;
+    line-height: 1.4;
+}
+
+.logo span {
+    color: #93C5FD;
+}
+
+.nav a {
+    display: block;
+    text-decoration: none;
+    color: #DCE7F7;
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-size: 17px;
+}
+
+.nav a:hover,
+.nav a.active {
+    background: #2563EB;
+    color: white;
+}
+
+/* ================= MAIN ================= */
+
+.main {
+    margin-left: 245px;
+    width: calc(100% - 245px);
+    padding: 28px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.header h1 {
+    font-size: 29px;
+}
+
+.header p {
+    color: #64748B;
+    margin-top: 5px;
+    font-size: 16px;
+}
+
+.session-status {
+    background: white;
+    padding: 12px 18px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+    font-size: 16px;
+}
+
+.dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #94A3B8;
+    margin-right: 8px;
+}
+
+.dot.active {
+    background: #22C55E;
+}
+
+/* ================= INFO ================= */
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.info-card {
+    background: white;
+    border-radius: 15px;
+    padding: 18px;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.06);
+}
+
+.info-label {
+    color: #64748B;
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+.info-value {
+    font-size: 21px;
+    font-weight: bold;
+}
+
+/* ================= DETECTION ================= */
+
+.detection-grid {
+    display: grid;
+    grid-template-columns: minmax(500px, 1.6fr)
+                         minmax(320px, 0.8fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.camera-card,
+.analysis-card,
+.coordinates-card {
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.07);
+}
+
+.camera-card {
+    padding: 18px;
+}
+
+.camera-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.camera-title h2 {
+    font-size: 21px;
+}
+
+.camera-container {
+    position: relative;
+    width: 100%;
+    background: #0F172A;
+    border-radius: 14px;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+}
+
+#video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+    display: block;
+}
+
+#poseCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    transform: scaleX(-1);
+}
+
+.camera-message {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    background: rgba(15, 23, 42, 0.55);
+    text-align: center;
+    font-size: 18px;
+}
+
+.camera-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    background: rgba(15, 23, 42, 0.8);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+/* ================= BUTTONS ================= */
+
+.controls {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+button {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 22px;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.start-btn {
+    background: #2563EB;
+    color: white;
+}
+
+.start-btn:hover {
+    background: #1D4ED8;
+}
+
+.stop-btn {
+    background: #DC2626;
+    color: white;
+}
+
+.stop-btn:hover {
+    background: #B91C1C;
+}
+
+.reset-btn {
+    background: #E2E8F0;
+    color: #172554;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ================= ANALYSIS ================= */
+
+.analysis-card {
+    padding: 20px;
+}
+
+.analysis-card h2 {
+    font-size: 21px;
+    margin-bottom: 16px;
+}
+
+.metric-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.metric {
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 14px;
+}
+
+.metric-label {
+    color: #64748B;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.metric-value {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.prediction-box {
+    margin-top: 16px;
+    padding: 15px;
+    border-radius: 12px;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+}
+
+.prediction-title {
+    font-size: 14px;
+    color: #64748B;
+}
+
+#prediction {
+    font-size: 24px;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.feedback-box {
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: 12px;
+    background: #F8FAFC;
+    border-left: 5px solid #2563EB;
+}
+
+.feedback-title {
+    font-size: 14px;
+    color: #64748B;
+    margin-bottom: 5px;
+}
+
+#feedback {
+    font-size: 17px;
+    line-height: 1.4;
+}
+
+/* ================= COORDINATES ================= */
+
+.coordinates-card {
+    margin-top: 20px;
+    padding: 20px;
+    grid-column: 1 / -1;
+}
+
+.coordinates-card h2 {
+    font-size: 21px;
+    margin-bottom: 12px;
+}
+
+.coordinate-note {
+    color: #64748B;
+    margin-bottom: 14px;
+}
+
+.table-wrapper {
+    max-height: 230px;
+    overflow-y: auto;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+th {
+    background: #EFF6FF;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+th,
+td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #E2E8F0;
+    text-align: center;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 1000px) {
+
+    .sidebar {
+        width: 200px;
+    }
+
+    .main {
+        margin-left: 200px;
+        width: calc(100% - 200px);
+    }
+
+    .detection-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .coordinates-card {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 700px) {
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+    }
+
+    .page {
+        display: block;
+    }
+
+    .main {
+        margin-left: 0;
+        width: 100%;
+        padding: 18px;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="page">
+
+<!-- ================= SIDEBAR ================= -->
+
+<aside class="sidebar">
+
+```
+<div class="logo">
+    AI Physiotherapy
+    <br>
+    <span>Rehabilitation System</span>
+</div>
+
+<nav class="nav">
+
+    <a href="{{ url_for('dashboard') }}">
+        Dashboard
+    </a>
+
+    <a href="{{ url_for('patients') }}">
+        Patients
+    </a>
+
+    <a href="{{ url_for('exercises') }}">
+        Exercises
+    </a>
+
+    <a href="{{ url_for('progress') }}">
+        Progress
+    </a>
+
+</nav>
+```
+
+</aside>
+
+<!-- ================= MAIN ================= -->
+
+<main class="main">
+
+<div class="header">
+
+```
+<div>
+
+    <h1>Live AI Detection</h1>
+
+    <p>
+        Real-time pose estimation and movement analysis
+    </p>
+
+</div>
+
+<div class="session-status">
+
+    <span
+        id="statusDot"
+        class="dot">
+    </span>
+
+    <span id="sessionStatus">
+        Ready
+    </span>
+
+</div>
+```
+
+</div>
+
+<!-- ================= PATIENT INFO ================= -->
+
+<div class="info-grid">
+
+```
+<div class="info-card">
+
+    <div class="info-label">
+        Patient
+    </div>
+
+    <div class="info-value">
+        {{ patient.patient_name }}
+    </div>
+
+</div>
+
+
+<div class="info-card">
+
+    <div class="info-label">
+        Patient ID
+    </div>
+
+    <div class="info-value">
+        {{ patient.patient_id }}
+    </div>
+
+</div>
+
+
+<div class="info-card">
+
+    <div class="info-label">
+        Exercise
+    </div>
+
+    <div class="info-value">
+        {{ exercise }}
+    </div>
+
+</div>
+```
+
+</div>
+
+<!-- ================= DETECTION ================= -->
+
+<div class="detection-grid">
+
+<!-- CAMERA -->
+
+<div class="camera-card">
+
+```
+<div class="camera-title">
+
+    <h2>
+        Camera & Pose Detection
+    </h2>
+
+    <span id="landmarkCount">
+        0 landmarks
+    </span>
+
+</div>
+
+
+<div class="camera-container">
+
+    <video
+        id="video"
+        autoplay
+        muted
+        playsinline>
+    </video>
+
+    <canvas id="poseCanvas"></canvas>
+
+    <div
+        id="cameraMessage"
+        class="camera-message">
+
+        Click "Start AI Session"
+
+    </div>
+
+    <div class="camera-badge">
+        MediaPipe Pose
+    </div>
+
+</div>
+
+
+<canvas
+    id="captureCanvas"
+    style="display:none;">
+</canvas>
+
+
+<div class="controls">
+
+    <button
+        id="startBtn"
+        class="start-btn">
+
+        Start AI Session
+
+    </button>
+
+
+    <button
+        id="stopBtn"
+        class="stop-btn"
+        disabled>
+
+        End Session
+
+    </button>
+
+
+    <button
+        id="resetBtn"
+        class="reset-btn">
+
+        Reset
+
+    </button>
+
+</div>
+```
+
+</div>
+
+<!-- ANALYSIS -->
+
+<div class="analysis-card">
+
+```
+<h2>
+    AI Movement Analysis
+</h2>
+
+
+<div class="metric-grid">
+
+    <div class="metric">
+
+        <div class="metric-label">
+            Repetitions
+        </div>
+
+        <div
+            id="repetitions"
+            class="metric-value">
+
+            0
+
+        </div>
+
+    </div>
+
+
+    <div class="metric">
+
+        <div class="metric-label">
+            Correct Reps
+        </div>
+
+        <div
+            id="correctReps"
+            class="metric-value">
+
+            0
+
+        </div>
+
+    </div>
+
+
+    <div class="metric">
+
+        <div class="metric-label">
+            Incorrect Reps
+        </div>
+
+        <div
+            id="incorrectReps"
+            class="metric-value">
+
+            0
+
+        </div>
+
+    </div>
+
+
+    <div class="metric">
+
+        <div class="metric-label">
+            Performance
+        </div>
+
+        <div
+            id="performance"
+            class="metric-value">
+
+            0%
+
+        </div>
+
+    </div>
+
+
+    <div class="metric">
+
+        <div class="metric-label">
+            Joint Angle
+        </div>
+
+        <div
+            id="angle"
+            class="metric-value">
+
+            0°
+
+        </div>
+
+    </div>
+
+
+    <div class="metric">
+
+        <div class="metric-label">
+            Confidence
+        </div>
+
+        <div
+            id="confidence"
+            class="metric-value">
+
+            0%
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="prediction-box">
+
+    <div class="prediction-title">
+        AI Prediction
+    </div>
+
+    <div id="prediction">
+        WAITING
+    </div>
+
+</div>
+
+
+<div class="feedback-box">
+
+    <div class="feedback-title">
+        Real-Time Feedback
+    </div>
+
+    <div id="feedback">
+        Position yourself correctly.
+    </div>
+
+</div>
+
+
+<div class="feedback-box">
+
+    <div class="feedback-title">
+        Movement State
+    </div>
+
+    <div id="movementState">
+        START
+    </div>
+
+</div>
+```
+
+</div>
+
+<!-- COORDINATES -->
+
+<div class="coordinates-card">
+
+```
+<h2>
+    MediaPipe Landmark Coordinates
+</h2>
+
+<div class="coordinate-note">
+
+    Showing important body landmarks only.
+
+</div>
+
+<div class="table-wrapper">
+
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th>
+                    Landmark
+                </th>
+
+                <th>
+                    X
+                </th>
+
+                <th>
+                    Y
+                </th>
+
+                <th>
+                    Z
+                </th>
+
+                <th>
+                    Visibility
+                </th>
+
+            </tr>
+
+        </thead>
+
+        <tbody id="coordinatesBody">
+
+            <tr>
+
+                <td colspan="5">
+                    No pose detected
+                </td>
+
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</div>
+```
+
+</div>
+
+</div>
+
+</main>
+
+</div>
+
+<script>
+
+/* =========================================================
+   BASIC DATA
+========================================================= */
+
+const patientId =
+    "{{ patient.patient_id }}";
+
+const exercise =
+    "{{ exercise }}";
+
+
+/* =========================================================
+   ELEMENTS
+========================================================= */
+
+const video =
+    document.getElementById("video");
+
+const poseCanvas =
+    document.getElementById("poseCanvas");
+
+const poseCtx =
+    poseCanvas.getContext("2d");
+
+const captureCanvas =
+    document.getElementById("captureCanvas");
+
+const captureCtx =
+    captureCanvas.getContext("2d");
+
+const startBtn =
+    document.getElementById("startBtn");
+
+const stopBtn =
+    document.getElementById("stopBtn");
+
+const resetBtn =
+    document.getElementById("resetBtn");
+
+const cameraMessage =
+    document.getElementById("cameraMessage");
+
+const sessionStatus =
+    document.getElementById("sessionStatus");
+
+const statusDot =
+    document.getElementById("statusDot");
+
+const landmarkCount =
+    document.getElementById("landmarkCount");
+
+const coordinatesBody =
+    document.getElementById("coordinatesBody");
+
+
+/* =========================================================
+   STATE
+========================================================= */
+
+let stream = null;
+
+let running = false;
+
+let analyzing = false;
+
+let detectionTimer = null;
+
+let sessionId = null;
+
+let lastResult = null;
+
+
+/* =========================================================
+   IMPORTANT LANDMARKS ONLY
+========================================================= */
+
+const importantLandmarks = {
+
+    0: "Nose",
+
+    11: "Left Shoulder",
+
+    12: "Right Shoulder",
+
+    13: "Left Elbow",
+
+    14: "Right Elbow",
+
+    15: "Left Wrist",
+
+    16: "Right Wrist",
+
+    23: "Left Hip",
+
+    24: "Right Hip",
+
+    25: "Left Knee",
+
+    26: "Right Knee",
+
+    27: "Left Ankle",
+
+    28: "Right Ankle"
+
+};
+
+
+/* =========================================================
+   SKELETON
+========================================================= */
+
+const connections = [
+
+    [11,12],
+
+    [11,13],
+    [13,15],
+
+    [12,14],
+    [14,16],
+
+    [11,23],
+    [12,24],
+
+    [23,24],
+
+    [23,25],
+    [25,27],
+
+    [24,26],
+    [26,28]
+
+];
+
+
+/* =========================================================
+   CAMERA
+========================================================= */
+
+async function startCamera() {
+
+    stream =
+        await navigator.mediaDevices.getUserMedia({
+
+            video: {
+
+                width: {
+                    ideal: 640
+                },
+
+                height: {
+                    ideal: 480
+                },
+
+                facingMode: "user"
+
+            },
+
+            audio: false
+
+        });
+
+    video.srcObject =
+        stream;
+
+    await video.play();
+
+    cameraMessage.style.display =
+        "none";
+
+    resizeCanvas();
+
+}
+
+
+/* =========================================================
+   RESIZE
+========================================================= */
+
+function resizeCanvas() {
+
+    if (
+        !video.videoWidth ||
+        !video.videoHeight
+    ) {
+        return;
+    }
+
+    poseCanvas.width =
+        video.videoWidth;
+
+    poseCanvas.height =
+        video.videoHeight;
+
+    captureCanvas.width =
+        video.videoWidth;
+
+    captureCanvas.height =
+        video.videoHeight;
+
+}
+
+
+/* =========================================================
+   CAPTURE FRAME
+========================================================= */
+
+function captureFrame() {
+
+    resizeCanvas();
+
+    captureCtx.drawImage(
+
+        video,
+
+        0,
+        0,
+
+        captureCanvas.width,
+        captureCanvas.height
+
+    );
+
+    return captureCanvas.toDataURL(
+        "image/jpeg",
+        0.55
+    );
+
+}
+
+
+/* =========================================================
+   START SESSION
+========================================================= */
+
+async function startSession() {
+
+    if (running) {
+        return;
+    }
+
+    try {
+
+        startBtn.disabled =
+            true;
+
+        sessionStatus.textContent =
+            "Starting...";
+
+        await startCamera();
+
+
+        const response =
+            await fetch(
+                "/api/session/start",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        patient_id:
+                            patientId,
+
+                        exercise:
+                            exercise
+
+                    })
+
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!data.success) {
+
+            throw new Error(
+                data.message ||
+                "Unable to start session."
+            );
+
+        }
+
+
+        sessionId =
+            data.session_id;
+
+        running =
+            true;
+
+        analyzing =
+            false;
+
+        stopBtn.disabled =
+            false;
+
+        statusDot.classList.add(
+            "active"
+        );
+
+        sessionStatus.textContent =
+            "AI Detection Active";
+
+
+        /* START CONTINUOUS LOOP */
+
+        detectionLoop();
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        stopCamera();
+
+        running =
+            false;
+
+        startBtn.disabled =
+            false;
+
+        stopBtn.disabled =
+            true;
+
+        sessionStatus.textContent =
+            "Error";
+
+        alert(error.message);
+
+    }
+
+}
+
+
+/* =========================================================
+   CONTINUOUS DETECTION LOOP
+   IMPORTANT:
+   NO setInterval
+   NO overlapping requests
+========================================================= */
+
+async function detectionLoop() {
+
+    if (!running) {
+        return;
+    }
+
+
+    await analyzeFrame();
+
+
+    if (!running) {
+        return;
+    }
+
+
+    /*
+       100 ms = approximately 10 FPS.
+
+       Previous request must finish first.
+       Therefore requests never overlap.
+    */
+
+    detectionTimer =
+        setTimeout(
+            detectionLoop,
+            100
+        );
+
+}
+
+
+/* =========================================================
+   ANALYZE FRAME
+========================================================= */
+
+async function analyzeFrame() {
+
+    if (
+        !running ||
+        analyzing
+    ) {
+        return;
+    }
+
+
+    analyzing =
+        true;
+
+
+    try {
+
+        const image =
+            captureFrame();
+
+
+        const response =
+            await fetch(
+                "/api/analyze-frame",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        image:
+                            image,
+
+                        exercise:
+                            exercise
+
+                    })
+
+                }
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Server error: " +
+                response.status
+            );
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        if (!running) {
+            return;
+        }
+
+
+        if (!data.success) {
+
+            console.log(
+                data.message
+            );
+
+            return;
+        }
+
+
+        lastResult =
+            data;
+
+
+        updateAnalysis(
+            data
+        );
+
+
+        drawPose(
+            data.landmarks || []
+        );
+
+
+        updateCoordinates(
+            data.landmarks || []
+        );
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Detection error:",
+            error
+        );
+
+    }
+
+    finally {
+
+        analyzing =
+            false;
+
+    }
+
+}
+
+
+/* =========================================================
+   UPDATE ANALYSIS
+========================================================= */
+
+function updateAnalysis(data) {
+
+    const repetitions =
+        Number(
+            data.repetitions ?? 0
+        );
+
+    const correct =
+        Number(
+            data.correct_repetitions ?? 0
+        );
+
+    const incorrect =
+        Number(
+            data.incorrect_repetitions ?? 0
+        );
+
+    const performance =
+        Number(
+            data.performance_score ?? 0
+        );
+
+    const angle =
+        Number(
+            data.current_angle ?? 0
+        );
+
+    const confidence =
+        Number(
+            data.confidence ?? 0
+        );
+
+
+    document.getElementById(
+        "repetitions"
+    ).textContent =
+        repetitions;
+
+
+    document.getElementById(
+        "correctReps"
+    ).textContent =
+        correct;
+
+
+    document.getElementById(
+        "incorrectReps"
+    ).textContent =
+        incorrect;
+
+
+    document.getElementById(
+        "performance"
+    ).textContent =
+        performance.toFixed(1) + "%";
+
+
+    document.getElementById(
+        "angle"
+    ).textContent =
+        angle.toFixed(1) + "°";
+
+
+    document.getElementById(
+        "confidence"
+    ).textContent =
+        confidence.toFixed(1) + "%";
+
+
+    document.getElementById(
+        "prediction"
+    ).textContent =
+        data.prediction ||
+        "WAITING";
+
+
+    document.getElementById(
+        "feedback"
+    ).textContent =
+        data.feedback ||
+        "Position yourself correctly.";
+
+
+    document.getElementById(
+        "movementState"
+    ).textContent =
+        data.state ||
+        "START";
+
+
+    const landmarks =
+        data.landmarks || [];
+
+
+    landmarkCount.textContent =
+        landmarks.length +
+        " landmarks";
+
+
+    if (data.detected) {
+
+        sessionStatus.textContent =
+            "AI Detection Active";
+
+    }
+
+    else {
+
+        sessionStatus.textContent =
+            "Body Not Detected";
+
+    }
+
+}
+
+
+/* =========================================================
+   DRAW POSE
+========================================================= */
+
+function drawPose(landmarks) {
+
+    resizeCanvas();
+
+    poseCtx.clearRect(
+
+        0,
+        0,
+
+        poseCanvas.width,
+        poseCanvas.height
+
+    );
+
+
+    if (
+        !landmarks ||
+        landmarks.length === 0
+    ) {
+        return;
+    }
+
+
+    poseCtx.lineWidth =
+        3;
+
+
+    poseCtx.strokeStyle =
+        "#22C55E";
+
+    poseCtx.fillStyle =
+        "#2563EB";
+
+
+    connections.forEach(
+        ([aIndex,bIndex]) => {
+
+            const a =
+                landmarks[aIndex];
+
+            const b =
+                landmarks[bIndex];
+
+
+            if (!a || !b) {
+                return;
+            }
+
+
+            if (
+                Number(a.visibility) < 0.25 ||
+                Number(b.visibility) < 0.25
+            ) {
+                return;
+            }
+
+
+            const ax =
+                Number(a.x) *
+                poseCanvas.width;
+
+            const ay =
+                Number(a.y) *
+                poseCanvas.height;
+
+            const bx =
+                Number(b.x) *
+                poseCanvas.width;
+
+            const by =
+                Number(b.y) *
+                poseCanvas.height;
+
+
+            poseCtx.beginPath();
+
+            poseCtx.moveTo(
+                ax,
+                ay
+            );
+
+            poseCtx.lineTo(
+                bx,
+                by
+            );
+
+            poseCtx.stroke();
+
+        }
+    );
+
+
+    landmarks.forEach(
+        landmark => {
+
+            if (
+                Number(
+                    landmark.visibility
+                ) < 0.25
+            ) {
+                return;
+            }
+
+
+            const x =
+                Number(landmark.x) *
+                poseCanvas.width;
+
+            const y =
+                Number(landmark.y) *
+                poseCanvas.height;
+
+
+            poseCtx.beginPath();
+
+            poseCtx.arc(
+                x,
+                y,
+                4,
+                0,
+                Math.PI * 2
+            );
+
+            poseCtx.fill();
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   SIMPLE COORDINATES
+========================================================= */
+
+function updateCoordinates(landmarks) {
+
+    if (
+        !landmarks ||
+        landmarks.length === 0
+    ) {
+
+        coordinatesBody.innerHTML = `
+            <tr>
+                <td colspan="5">
+                    No pose detected
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+
+    const rows = [];
+
+
+    Object.keys(
+        importantLandmarks
+    ).forEach(index => {
+
+        const landmark =
+            landmarks[
+                Number(index)
+            ];
+
+
+        if (!landmark) {
+            return;
+        }
+
+
+        rows.push(`
+
+            <tr>
+
+                <td>
+                    ${importantLandmarks[index]}
+                </td>
+
+                <td>
+                    ${Number(
+                        landmark.x
+                    ).toFixed(3)}
+                </td>
+
+                <td>
+                    ${Number(
+                        landmark.y
+                    ).toFixed(3)}
+                </td>
+
+                <td>
+                    ${Number(
+                        landmark.z
+                    ).toFixed(3)}
+                </td>
+
+                <td>
+                    ${Number(
+                        landmark.visibility
+                    ).toFixed(2)}
+                </td>
+
+            </tr>
+
+        `);
+
+    });
+
+
+    coordinatesBody.innerHTML =
+        rows.join("");
+
+}
+
+
+/* =========================================================
+   END SESSION
+========================================================= */
+
+async function endSession() {
+
+    if (!running) {
+        return;
+    }
+
+
+    /*
+       Stop new requests immediately.
+    */
+
+    running =
+        false;
+
+
+    /*
+       Cancel next scheduled detection.
+    */
+
+    if (detectionTimer) {
+
+        clearTimeout(
+            detectionTimer
+        );
+
+        detectionTimer =
+            null;
+
+    }
+
+
+    /*
+       If one request is currently running,
+       wait for it before saving.
+    */
+
+    while (analyzing) {
+
+        await new Promise(
+            resolve =>
+                setTimeout(
+                    resolve,
+                    30
+                )
+        );
+
+    }
+
+
+    stopCamera();
+
+
+    statusDot.classList.remove(
+        "active"
+    );
+
+    sessionStatus.textContent =
+        "Saving Session...";
+
+
+    stopBtn.disabled =
+        true;
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/exercise-result",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        session_id:
+                            sessionId,
+
+                        patient_id:
+                            patientId,
+
+                        exercise:
+                            exercise
+
+                    })
+
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (data.success) {
+
+            sessionStatus.textContent =
+                "Session Saved";
+
+
+            const reps =
+                Number(
+                    data.repetitions ?? 0
+                );
+
+            const correct =
+                Number(
+                    data.correct_repetitions ?? 0
+                );
+
+            const incorrect =
+                Number(
+                    data.incorrect_repetitions ?? 0
+                );
+
+            const performance =
+                Number(
+                    data.performance_score ?? 0
+                );
+
+
+            /*
+               Update screen with final result
+            */
+
+            document.getElementById(
+                "repetitions"
+            ).textContent =
+                reps;
+
+
+            document.getElementById(
+                "correctReps"
+            ).textContent =
+                correct;
+
+
+            document.getElementById(
+                "incorrectReps"
+            ).textContent =
+                incorrect;
+
+
+            document.getElementById(
+                "performance"
+            ).textContent =
+                performance.toFixed(1) +
+                "%";
+
+
+            alert(
+
+                "Session completed successfully.\n\n" +
+
+                "Repetitions: " +
+                reps +
+
+                "\nCorrect: " +
+                correct +
+
+                "\nIncorrect: " +
+                incorrect +
+
+                "\nPerformance: " +
+                performance.toFixed(1) +
+                "%"
+
+            );
+
+        }
+
+        else {
+
+            sessionStatus.textContent =
+                "Save Failed";
+
+            alert(
+                data.message ||
+                "Unable to save session."
+            );
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Save error:",
+            error
+        );
+
+        sessionStatus.textContent =
+            "Save Error";
+
+        alert(
+            "Error saving exercise result."
+        );
+
+    }
+
+
+    sessionId =
+        null;
+
+    startBtn.disabled =
+        false;
+
+}
+
+
+/* =========================================================
+   STOP CAMERA
+========================================================= */
+
+function stopCamera() {
+
+    if (stream) {
+
+        stream
+            .getTracks()
+            .forEach(
+                track =>
+                    track.stop()
+            );
+
+        stream =
+            null;
+
+    }
+
+
+    video.srcObject =
+        null;
+
+}
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+function resetDisplay() {
+
+    if (running) {
+
+        alert(
+            "Please end the session before resetting."
+        );
+
+        return;
+
+    }
+
+
+    document.getElementById(
+        "repetitions"
+    ).textContent =
+        "0";
+
+
+    document.getElementById(
+        "correctReps"
+    ).textContent =
+        "0";
+
+
+    document.getElementById(
+        "incorrectReps"
+    ).textContent =
+        "0";
+
+
+    document.getElementById(
+        "performance"
+    ).textContent =
+        "0%";
+
+
+    document.getElementById(
+        "angle"
+    ).textContent =
+        "0°";
+
+
+    document.getElementById(
+        "confidence"
+    ).textContent =
+        "0%";
+
+
+    document.getElementById(
+        "prediction"
+    ).textContent =
+        "WAITING";
+
+
+    document.getElementById(
+        "feedback"
+    ).textContent =
+        "Position yourself correctly.";
+
+
+    document.getElementById(
+        "movementState"
+    ).textContent =
+        "START";
+
+
+    coordinatesBody.innerHTML = `
+
+        <tr>
+
+            <td colspan="5">
+                No pose detected
+            </td>
+
+        </tr>
+
+    `;
+
+
+    poseCtx.clearRect(
+
+        0,
+        0,
+
+        poseCanvas.width,
+        poseCanvas.height
+
+    );
+
+
+    landmarkCount.textContent =
+        "0 landmarks";
+
+
+    sessionStatus.textContent =
+        "Ready";
+
+
+    statusDot.classList.remove(
+        "active"
+    );
+
+}
+
+
+/* =========================================================
+   EVENTS
+========================================================= */
+
+startBtn.addEventListener(
+    "click",
+    startSession
+);
+
+
+stopBtn.addEventListener(
+    "click",
+    endSession
+);
+
+
+resetBtn.addEventListener(
+    "click",
+    resetDisplay
+);
+
+
+window.addEventListener(
+    "resize",
+    resizeCanvas
+);
+
+
+/* =========================================================
+   INITIAL
+========================================================= */
+
+cameraMessage.style.display =
+    "flex";
+
+</script>
+
+</body>
+
+</html>

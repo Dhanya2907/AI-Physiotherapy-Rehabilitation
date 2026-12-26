@@ -1,0 +1,1 @@
+Optional local demonstration videos go here. Use arm_extension.mp4, knee_extension.mp4 and sit_to_stand.mp4. Only use clips you have permission to use. The exercise page shows written instructions when videos are absent.

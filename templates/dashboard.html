@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Physiotherapy Rehabilitation System</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Times New Roman", serif;
+            background: #f4f7fb;
+            color: #172033;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =====================================================
+           SIDEBAR
+        ===================================================== */
+
+        .sidebar {
+            width: 250px;
+            background: #172554;
+            color: white;
+            padding: 25px 18px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+        }
+
+        .brand {
+            padding: 10px 12px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            background: #2563eb;
+            border-radius: 14px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 25px;
+            margin-bottom: 12px;
+        }
+
+        .brand h2 {
+            font-size: 20px;
+            line-height: 1.2;
+        }
+
+        .brand p {
+            font-size: 13px;
+            color: #b9c5df;
+            margin-top: 5px;
+        }
+
+        .menu {
+            margin-top: 30px;
+        }
+
+        .menu-title {
+            font-size: 12px;
+            color: #91a3c7;
+            text-transform: uppercase;
+            margin: 0 12px 12px;
+            letter-spacing: 1px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+
+            padding: 13px 15px;
+            margin-bottom: 7px;
+
+            color: #dbe5ff;
+            text-decoration: none;
+
+            border-radius: 10px;
+            font-size: 16px;
+
+            transition: 0.2s;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .menu-icon {
+            width: 24px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        .sidebar-bottom {
+            position: absolute;
+
+            bottom: 25px;
+            left: 18px;
+            right: 18px;
+
+            background: rgba(255,255,255,0.08);
+
+            padding: 15px;
+
+            border-radius: 12px;
+        }
+
+        .status-dot {
+            display: inline-block;
+
+            width: 9px;
+            height: 9px;
+
+            background: #22c55e;
+
+            border-radius: 50%;
+
+            margin-right: 7px;
+        }
+
+        .sidebar-bottom p {
+            color: #dbe5ff;
+            font-size: 13px;
+        }
+
+
+        /* =====================================================
+           MAIN
+        ===================================================== */
+
+        .main {
+            margin-left: 250px;
+
+            width: calc(100% - 250px);
+
+            padding: 25px 35px;
+        }
+
+
+        /* =====================================================
+           HEADER
+        ===================================================== */
+
+        .topbar {
+            background: white;
+
+            min-height: 72px;
+
+            border-radius: 16px;
+
+            padding: 15px 22px;
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            box-shadow:
+                0 4px 18px rgba(23,37,84,0.05);
+        }
+
+        .top-title h1 {
+            font-size: 24px;
+
+            color: #172554;
+        }
+
+        .top-title p {
+            color: #718096;
+
+            font-size: 14px;
+
+            margin-top: 4px;
+        }
+
+        .system-ready {
+            display: flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            background: #ecfdf5;
+
+            color: #15803d;
+
+            padding: 9px 15px;
+
+            border-radius: 20px;
+
+            font-size: 14px;
+        }
+
+
+        /* =====================================================
+           WELCOME
+        ===================================================== */
+
+        .welcome {
+            margin-top: 25px;
+
+            background:
+                linear-gradient(
+                    120deg,
+                    #172554,
+                    #2563eb
+                );
+
+            color: white;
+
+            border-radius: 18px;
+
+            padding: 30px;
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            min-height: 170px;
+
+            overflow: hidden;
+        }
+
+        .welcome-content {
+            max-width: 650px;
+        }
+
+        .welcome h2 {
+            font-size: 30px;
+
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #dbeafe;
+
+            font-size: 16px;
+
+            line-height: 1.5;
+        }
+
+        .welcome-art {
+            font-size: 90px;
+
+            opacity: 0.2;
+
+            margin-right: 40px;
+        }
+
+
+        /* =====================================================
+           SECTION TITLE
+        ===================================================== */
+
+        .section-title {
+            margin: 28px 0 15px;
+
+            font-size: 21px;
+
+            color: #172554;
+        }
+
+
+        /* =====================================================
+           STATISTICS
+        ===================================================== */
+
+        .stats {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 18px;
+        }
+
+        .stat-card {
+            background: white;
+
+            border-radius: 15px;
+
+            padding: 20px;
+
+            box-shadow:
+                0 4px 15px rgba(23,37,84,0.05);
+
+            border: 1px solid #edf1f7;
+        }
+
+        .stat-top {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            color: #475569;
+
+            font-size: 14px;
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+
+            background: #eff6ff;
+
+            color: #2563eb;
+
+            border-radius: 12px;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            font-size: 21px;
+        }
+
+        .stat-card h3 {
+            margin-top: 18px;
+
+            font-size: 29px;
+
+            color: #172554;
+        }
+
+        .stat-card p {
+            margin-top: 5px;
+
+            color: #718096;
+
+            font-size: 14px;
+        }
+
+
+        /* =====================================================
+           CONTENT GRID
+        ===================================================== */
+
+        .content-grid {
+            display: grid;
+
+            grid-template-columns:
+                1.5fr 1fr;
+
+            gap: 20px;
+
+            margin-top: 20px;
+        }
+
+        .card {
+            background: white;
+
+            border-radius: 16px;
+
+            padding: 22px;
+
+            box-shadow:
+                0 4px 15px rgba(23,37,84,0.05);
+
+            border: 1px solid #edf1f7;
+        }
+
+        .card-header {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 18px;
+        }
+
+        .card-header h3 {
+            color: #172554;
+
+            font-size: 19px;
+        }
+
+        .card-header span {
+            color: #718096;
+
+            font-size: 13px;
+        }
+
+
+        /* =====================================================
+           QUICK SESSION
+        ===================================================== */
+
+        .quick-session {
+            background: #f8faff;
+
+            border: 1px solid #e3eaf8;
+
+            padding: 18px;
+
+            border-radius: 12px;
+        }
+
+        .quick-session p {
+            color: #64748b;
+
+            margin-bottom: 15px;
+
+            font-size: 14px;
+
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 13px;
+        }
+
+        .form-group label {
+            display: block;
+
+            font-size: 14px;
+
+            margin-bottom: 6px;
+
+            color: #334155;
+        }
+
+        select {
+            width: 100%;
+
+            padding: 11px;
+
+            border: 1px solid #d6deeb;
+
+            border-radius: 8px;
+
+            background: white;
+
+            font-family: inherit;
+
+            font-size: 14px;
+
+            outline: none;
+        }
+
+        select:focus {
+            border-color: #2563eb;
+        }
+
+
+        /* =====================================================
+           START BUTTON
+        ===================================================== */
+
+        .start-btn {
+            width: 100%;
+
+            border: none;
+
+            background: #2563eb;
+
+            color: white;
+
+            padding: 12px;
+
+            border-radius: 9px;
+
+            font-family: inherit;
+
+            font-size: 16px;
+
+            cursor: pointer;
+
+            margin-top: 5px;
+
+            transition: 0.2s;
+        }
+
+        .start-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .start-btn:disabled {
+            background: #94a3b8;
+
+            cursor: not-allowed;
+        }
+
+
+        /* =====================================================
+           INSIGHT
+        ===================================================== */
+
+        .insight {
+            padding: 18px;
+
+            border-radius: 12px;
+
+            background: #f8fafc;
+
+            margin-bottom: 12px;
+        }
+
+        .insight strong {
+            display: block;
+
+            color: #172554;
+
+            margin-bottom: 6px;
+        }
+
+        .insight p {
+            color: #64748b;
+
+            font-size: 14px;
+
+            line-height: 1.5;
+        }
+
+
+        /* =====================================================
+           PROGRESS BAR
+        ===================================================== */
+
+        .progress-bar {
+            width: 100%;
+
+            height: 9px;
+
+            background: #e5e7eb;
+
+            border-radius: 10px;
+
+            overflow: hidden;
+
+            margin-top: 10px;
+        }
+
+        .progress-value {
+            height: 100%;
+
+            width: {{ statistics.average_performance }}%;
+
+            background: #2563eb;
+
+            border-radius: 10px;
+
+            transition: width 0.5s ease;
+        }
+
+
+        /* =====================================================
+           RECENT ACTIVITY
+        ===================================================== */
+
+        .recent-card {
+            margin-top: 20px;
+        }
+
+        .activity-list {
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 10px;
+        }
+
+        .activity {
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            padding: 14px;
+
+            background: #f8fafc;
+
+            border-radius: 10px;
+        }
+
+        .activity-left {
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+
+            background: #eff6ff;
+
+            color: #2563eb;
+
+            border-radius: 10px;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+        }
+
+        .activity-info strong {
+            display: block;
+
+            color: #172554;
+
+            font-size: 15px;
+        }
+
+        .activity-info small {
+            color: #718096;
+
+            font-size: 12px;
+        }
+
+        .activity-score {
+            font-weight: bold;
+
+            color: #2563eb;
+        }
+
+        .empty-activity {
+            text-align: center;
+
+            padding: 25px;
+
+            color: #94a3b8;
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 1100px) {
+
+            .stats {
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+
+        @media (max-width: 1000px) {
+
+            .sidebar {
+                width: 210px;
+            }
+
+            .main {
+                margin-left: 210px;
+
+                width: calc(100% - 210px);
+            }
+
+        }
+
+
+        @media (max-width: 700px) {
+
+            .sidebar {
+                position: relative;
+
+                width: 100%;
+
+                height: auto;
+            }
+
+            .layout {
+                display: block;
+            }
+
+            .main {
+                margin-left: 0;
+
+                width: 100%;
+
+                padding: 15px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome-art {
+                display: none;
+            }
+
+            .topbar {
+                align-items: flex-start;
+
+                gap: 10px;
+
+                flex-direction: column;
+            }
+
+            .system-ready {
+                align-self: flex-start;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="layout">
+
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside class="sidebar">
+
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                🧠
+            </div>
+
+            <h2>
+                AI Physiotherapy
+            </h2>
+
+            <p>
+                Intelligent Rehabilitation System
+            </p>
+
+        </div>
+
+
+        <div class="menu">
+
+
+            <div class="menu-title">
+                Main Menu
+            </div>
+
+
+            <a
+                href="{{ url_for('dashboard') }}"
+                class="active"
+            >
+
+                <span class="menu-icon">
+                    ▦
+                </span>
+
+                Dashboard
+
+            </a>
+
+
+            <a
+                href="{{ url_for('patients') }}"
+            >
+
+                <span class="menu-icon">
+                    👤
+                </span>
+
+                Patients
+
+            </a>
+
+
+            <a
+                href="{{ url_for('exercises') }}"
+            >
+
+                <span class="menu-icon">
+                    🏃
+                </span>
+
+                Exercises
+
+            </a>
+
+
+            <a
+                href="{{ url_for('progress') }}"
+            >
+
+                <span class="menu-icon">
+                    📊
+                </span>
+
+                Progress
+
+            </a>
+
+
+        </div>
+
+
+        <div class="sidebar-bottom">
+
+            <p>
+
+                <span class="status-dot"></span>
+
+                AI System Online
+
+            </p>
+
+        </div>
+
+
+    </aside>
+
+
+    <!-- =====================================================
+         MAIN
+    ====================================================== -->
+
+    <main class="main">
+
+
+        <!-- =================================================
+             HEADER
+        ================================================== -->
+
+        <header class="topbar">
+
+
+            <div class="top-title">
+
+                <h1>
+                    Rehabilitation Dashboard
+                </h1>
+
+                <p>
+                    AI-powered physiotherapy monitoring and analysis
+                </p>
+
+            </div>
+
+
+            <div class="system-ready">
+
+                <span class="status-dot"></span>
+
+                System Ready
+
+            </div>
+
+
+        </header>
+
+
+        <!-- =================================================
+             WELCOME
+        ================================================== -->
+
+        <section class="welcome">
+
+
+            <div class="welcome-content">
+
+                <h2>
+                    Welcome to AI Rehabilitation
+                </h2>
+
+                <p>
+
+                    Monitor patient exercises, analyze movement,
+                    track rehabilitation performance and provide
+                    real-time AI-assisted feedback.
+
+                </p>
+
+            </div>
+
+
+            <div class="welcome-art">
+
+                🧍
+
+            </div>
+
+
+        </section>
+
+
+        <!-- =================================================
+             STATISTICS
+        ================================================== -->
+
+        <h2 class="section-title">
+            System Overview
+        </h2>
+
+
+        <section class="stats">
+
+
+            <!-- PATIENTS -->
+
+            <div class="stat-card">
+
+
+                <div class="stat-top">
+
+                    <span>
+                        Registered Patients
+                    </span>
+
+                    <div class="stat-icon">
+                        👥
+                    </div>
+
+                </div>
+
+
+                <h3>
+                    {{ statistics.total_patients }}
+                </h3>
+
+
+                <p>
+                    Patients in system
+                </p>
+
+
+            </div>
+
+
+            <!-- SESSIONS -->
+
+            <div class="stat-card">
+
+
+                <div class="stat-top">
+
+                    <span>
+                        Total Sessions
+                    </span>
+
+                    <div class="stat-icon">
+                        📅
+                    </div>
+
+                </div>
+
+
+                <h3>
+                    {{ statistics.total_sessions }}
+                </h3>
+
+
+                <p>
+                    Rehabilitation sessions
+                </p>
+
+
+            </div>
+
+
+            <!-- EXERCISES -->
+
+            <div class="stat-card">
+
+
+                <div class="stat-top">
+
+                    <span>
+                        Exercises Completed
+                    </span>
+
+                    <div class="stat-icon">
+                        🏃
+                    </div>
+
+                </div>
+
+
+                <h3>
+                    {{ statistics.total_exercises }}
+                </h3>
+
+
+                <p>
+                    AI analyzed exercises
+                </p>
+
+
+            </div>
+
+
+            <!-- PERFORMANCE -->
+
+            <div class="stat-card">
+
+
+                <div class="stat-top">
+
+                    <span>
+                        Average Performance
+                    </span>
+
+                    <div class="stat-icon">
+                        ⭐
+                    </div>
+
+                </div>
+
+
+                <h3>
+                    {{ statistics.average_performance }}%
+                </h3>
+
+
+                <p>
+                    Overall rehabilitation score
+                </p>
+
+
+            </div>
+
+
+        </section>
+
+
+        <!-- =================================================
+             CONTENT
+        ================================================== -->
+
+        <section class="content-grid">
+
+
+            <!-- =================================================
+                 QUICK SESSION
+            ================================================== -->
+
+            <div class="card">
+
+
+                <div class="card-header">
+
+                    <h3>
+                        Start AI Rehabilitation Session
+                    </h3>
+
+                    <span>
+                        Live AI
+                    </span>
+
+                </div>
+
+
+                <div class="quick-session">
+
+
+                    <p>
+
+                        Select a registered patient and exercise
+                        to begin real-time movement analysis.
+
+                    </p>
+
+
+                    <form
+                        action="{{ url_for('start_exercise') }}"
+                        method="POST"
+                        id="sessionForm"
+                    >
+
+
+                        <!-- PATIENT -->
+
+                        <div class="form-group">
+
+
+                            <label>
+                                Select Patient
+                            </label>
+
+
+                            <select
+                                name="patient_id"
+                                id="patientSelect"
+                                required
+                            >
+
+                                <option value="">
+                                    Choose patient
+                                </option>
+
+
+                                {% for patient in patients %}
+
+                                <option
+                                    value="{{ patient.patient_id }}"
+                                >
+
+                                    {{ patient.patient_id }}
+                                    -
+                                    {{ patient.patient_name }}
+
+                                </option>
+
+                                {% endfor %}
+
+
+                            </select>
+
+
+                        </div>
+
+
+                        <!-- EXERCISE -->
+
+                        <div class="form-group">
+
+
+                            <label>
+                                Select Exercise
+                            </label>
+
+
+                            <select
+                                name="exercise"
+                                id="exerciseSelect"
+                                required
+                            >
+
+                                <option value="">
+                                    Choose exercise
+                                </option>
+
+                                <option value="Arm Raise">
+                                    Arm Raise
+                                </option>
+
+                                <option value="Knee Extension">
+                                    Knee Extension
+                                </option>
+
+                                <option value="Sit To Stand">
+                                    Sit To Stand
+                                </option>
+
+                            </select>
+
+
+                        </div>
+
+
+                        <!-- START -->
+
+                        <button
+                            class="start-btn"
+                            type="submit"
+                            id="startButton"
+                            {% if not patients %}disabled{% endif %}
+                        >
+
+                            ▶ Start AI Session
+
+                        </button>
+
+
+                    </form>
+
+
+                    {% if not patients %}
+
+                    <div
+                        style="
+                            margin-top:12px;
+                            padding:12px;
+                            background:#fff7ed;
+                            color:#c2410c;
+                            border-radius:8px;
+                            font-size:13px;
+                        "
+                    >
+
+                        No patients registered.
+                        Please add a patient before starting
+                        an AI rehabilitation session.
+
+                    </div>
+
+                    {% endif %}
+
+
+                </div>
+
+
+            </div>
+
+
+            <!-- =================================================
+                 INSIGHTS
+            ================================================== -->
+
+            <div class="card">
+
+
+                <div class="card-header">
+
+                    <h3>
+                        Rehabilitation Insight
+                    </h3>
+
+                    <span>
+                        AI Monitoring
+                    </span>
+
+                </div>
+
+
+                <!-- PERFORMANCE -->
+
+                <div class="insight">
+
+
+                    <strong>
+                        Overall Performance
+                    </strong>
+
+
+                    <p>
+
+                        Current average rehabilitation
+                        performance across recorded sessions.
+
+                    </p>
+
+
+                    <div class="progress-bar">
+
+                        <div
+                            class="progress-value"
+                        ></div>
+
+                    </div>
+
+
+                    <p
+                        style="margin-top:7px;"
+                    >
+
+                        {{ statistics.average_performance }}%
+
+                    </p>
+
+
+                </div>
+
+
+                <!-- AI ANALYSIS -->
+
+                <div class="insight">
+
+
+                    <strong>
+                        AI Exercise Analysis
+                    </strong>
+
+
+                    <p>
+
+                        The system analyzes body posture,
+                        joint movement and exercise repetition
+                        quality using computer vision.
+
+                    </p>
+
+
+                </div>
+
+
+                <!-- FEEDBACK -->
+
+                <div class="insight">
+
+
+                    <strong>
+                        Real-Time Feedback
+                    </strong>
+
+
+                    <p>
+
+                        Patients can receive immediate exercise
+                        guidance based on detected movement.
+
+                    </p>
+
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+        <!-- =================================================
+             RECENT ACTIVITY
+        ================================================== -->
+
+        <div class="card recent-card">
+
+
+            <div class="card-header">
+
+                <h3>
+                    Recent Rehabilitation Activity
+                </h3>
+
+                <span>
+                    Latest Sessions
+                </span>
+
+            </div>
+
+
+            <div class="activity-list">
+
+
+                {% if recent_results %}
+
+
+                    {% for result in recent_results %}
+
+
+                    <div class="activity">
+
+
+                        <div class="activity-left">
+
+
+                            <div class="activity-icon">
+                                🏃
+                            </div>
+
+
+                            <div class="activity-info">
+
+                                <strong>
+
+                                    {{ result.patient_id }}
+
+                                    -
+
+                                    {{ result.exercise }}
+
+                                </strong>
+
+
+                                <small>
+
+                                    {{ result.timestamp }}
+
+                                    ·
+
+                                    {{ result.repetitions }}
+                                    repetitions
+
+                                </small>
+
+                            </div>
+
+
+                        </div>
+
+
+                        <div class="activity-score">
+
+                            {{ result.performance_score }}%
+
+                        </div>
+
+
+                    </div>
+
+
+                    {% endfor %}
+
+
+                {% else %}
+
+
+                    <div class="empty-activity">
+
+                        <h3>
+                            No Recent Activity
+                        </h3>
+
+                        <p>
+                            Completed rehabilitation sessions
+                            will appear here.
+                        </p>
+
+                    </div>
+
+
+                {% endif %}
+
+
+            </div>
+
+
+        </div>
+
+
+    </main>
+
+
+</div>
+
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+<script>
+
+
+    /* =====================================================
+       SESSION FORM VALIDATION
+    ===================================================== */
+
+    const sessionForm =
+        document.getElementById("sessionForm");
+
+
+    if (sessionForm) {
+
+
+        sessionForm.addEventListener(
+            "submit",
+            function(event) {
+
+
+                const patient =
+                    document.getElementById(
+                        "patientSelect"
+                    ).value;
+
+
+                const exercise =
+                    document.getElementById(
+                        "exerciseSelect"
+                    ).value;
+
+
+                if (!patient) {
+
+                    event.preventDefault();
+
+                    alert(
+                        "Please select a patient."
+                    );
+
+                    return;
+
+                }
+
+
+                if (!exercise) {
+
+                    event.preventDefault();
+
+                    alert(
+                        "Please select an exercise."
+                    );
+
+                    return;
+
+                }
+
+
+            }
+        );
+
+    }
+
+
+</script>
+
+
+</body>
+
+</html>

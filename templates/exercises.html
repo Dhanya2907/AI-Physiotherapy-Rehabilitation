@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Exercise Selection</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #172554;
+        }
+
+        .patient-box,
+        .exercise-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .exercise-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #172554;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        video {
+            width: 100%;
+            max-height: 450px;
+            background: black;
+            border-radius: 12px;
+        }
+
+        .instruction {
+            background: #eef4ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            line-height: 1.7;
+        }
+
+        .exercise-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .exercise-option {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #e0e7ff;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .exercise-option.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .start-btn {
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #2563eb;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .start-btn:hover:not(:disabled) {
+            background: #1d4ed8;
+        }
+
+        .start-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            text-decoration: none;
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        #statusMessage {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #b45309;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="{{ url_for('dashboard') }}" class="back-btn">
+        ← Back to Dashboard
+    </a>
+
+    <h1>Exercise Selection</h1>
+
+    <div class="patient-box">
+
+        <label for="patientSelect">Select Patient</label>
+
+        <select id="patientSelect">
+
+            <option value="">-- Select Patient --</option>
+
+            {% for patient in patients %}
+            <option value="{{ patient['patient_id'] }}">
+                {{ patient['patient_id'] }} - {{ patient['patient_name'] }}
+            </option>
+            {% endfor %}
+
+        </select>
+
+    </div>
+
+    <div class="exercise-card">
+
+        <div class="exercise-list" id="exerciseList"></div>
+
+        <div class="exercise-title" id="exerciseTitle">
+            Select an Exercise
+        </div>
+
+        <div class="description" id="exerciseDescription">
+            Please select an exercise below.
+        </div>
+
+        <video style="display:none" id="exerciseVideo" controls preload="metadata">
+            <source id="videoSource" type="video/mp4">
+            Your browser does not support video playback.
+        </video>
+
+        <div class="instruction">
+
+            <strong>How to perform:</strong>
+
+            <p id="instructions">
+                Select an exercise to view instructions.
+            </p>
+
+        </div>
+
+        <form
+            method="POST"
+            action="{{ url_for('start_exercise') }}"
+            id="exerciseForm"
+        >
+
+            <input type="hidden" name="patient_id" id="selectedPatient">
+
+            <input type="hidden" name="exercise" id="selectedExercise">
+
+            <button
+                type="submit"
+                class="start-btn"
+                id="startButton"
+                disabled
+            >
+                Start Exercise Session
+            </button>
+
+            <p id="statusMessage" role="status" aria-live="polite">
+                Select a patient and an exercise to continue.
+            </p>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const exerciseData = {
+
+        "Arm Raise": {
+            video: "{{ url_for('static', filename='videos/arm_extension.mp4') if 'arm_extension.mp4' in available_videos else '' }}",
+            description: "Raise both arms upward with controlled movement and maintain proper posture.",
+            instructions: "Stand straight in front of the camera. Slowly raise your arms upward. Keep your body straight. Hold the raised position briefly and slowly lower your arms."
+        },
+
+        "Knee Extension": {
+            video: "{{ url_for('static', filename='videos/knee_extension.mp4') if 'knee_extension.mp4' in available_videos else '' }}",
+            description: "Extend the knee slowly while maintaining controlled movement.",
+            instructions: "Sit in a stable position. Slowly extend your knee until the leg is straight. Hold briefly and slowly bend your knee back to the starting position."
+        },
+
+        "Sit To Stand": {
+            video: "{{ url_for('static', filename='videos/sit_to_stand.mp4') if 'sit_to_stand.mp4' in available_videos else '' }}",
+            description: "Perform a controlled sit-to-stand movement while maintaining proper posture.",
+            instructions: "Sit on a stable chair. Position your feet securely. Lean slightly forward and slowly stand up. Keep your back straight, then slowly sit down again."
+        }
+
+    };
+
+    const title = document.getElementById("exerciseTitle");
+    const description = document.getElementById("exerciseDescription");
+    const video = document.getElementById("exerciseVideo");
+    const videoSource = document.getElementById("videoSource");
+    const instructions = document.getElementById("instructions");
+
+    const patientSelect = document.getElementById("patientSelect");
+    const selectedPatient = document.getElementById("selectedPatient");
+    const selectedExercise = document.getElementById("selectedExercise");
+
+    const startButton = document.getElementById("startButton");
+    const statusMessage = document.getElementById("statusMessage");
+    const exerciseList = document.getElementById("exerciseList");
+    const exerciseForm = document.getElementById("exerciseForm");
+
+    function checkReady() {
+
+        selectedPatient.value = patientSelect.value;
+
+        const patientChosen = patientSelect.value !== "";
+        const exerciseChosen = selectedExercise.value !== "";
+
+        startButton.disabled = !(patientChosen && exerciseChosen);
+
+        if (!patientChosen && !exerciseChosen) {
+            statusMessage.textContent =
+                "Please select a patient and an exercise.";
+        } else if (!patientChosen) {
+            statusMessage.textContent =
+                "Please select a patient.";
+        } else if (!exerciseChosen) {
+            statusMessage.textContent =
+                "Please select an exercise.";
+        } else {
+            statusMessage.textContent =
+                "Ready! Click Start Exercise Session.";
+        }
+    }
+
+    function selectExercise(exerciseName, button) {
+
+        const data = exerciseData[exerciseName];
+
+        if (!data) {
+            statusMessage.textContent = "Exercise information not found.";
+            return;
+        }
+
+        title.textContent = exerciseName;
+        description.textContent = data.description;
+        instructions.textContent = data.instructions;
+
+        video.pause();
+        video.style.display = data.video ? "block" : "none";
+        if (data.video) {
+            videoSource.src = data.video;
+            video.load();
+        }
+
+        selectedExercise.value = exerciseName;
+
+        document.querySelectorAll(".exercise-option").forEach(function (item) {
+            item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        checkReady();
+    }
+
+    Object.keys(exerciseData).forEach(function (name) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "exercise-option";
+        button.textContent = name;
+
+        button.addEventListener("click", function () {
+            selectExercise(name, button);
+        });
+
+        exerciseList.appendChild(button);
+    });
+
+    patientSelect.addEventListener("change", checkReady);
+
+    exerciseForm.addEventListener("submit", function (event) {
+
+        selectedPatient.value = patientSelect.value;
+
+        if (!patientSelect.value || !selectedExercise.value) {
+            event.preventDefault();
+            checkReady();
+            return;
+        }
+
+        startButton.disabled = true;
+        startButton.textContent = "Starting Exercise Session...";
+        statusMessage.textContent = "Opening your exercise session...";
+    });
+
+    checkReady();
+
+});
+</script>
+
+</body>
+</html>

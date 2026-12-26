@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Progress Monitoring | AI Physiotherapy</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Times New Roman", serif;
+    background: #f4f7fb;
+    color: #172033;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 250px;
+    background: #172554;
+    color: white;
+    padding: 25px 18px;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+}
+
+.brand {
+    padding: 10px 12px 30px;
+    border-bottom: 1px solid rgba(255,255,255,.15);
+}
+
+.brand-icon {
+    width: 48px;
+    height: 48px;
+    background: #2563eb;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.brand h2 {
+    font-size: 20px;
+}
+
+.brand p {
+    color: #b9c5df;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.menu {
+    margin-top: 30px;
+}
+
+.menu-title {
+    color: #91a3c7;
+    font-size: 12px;
+    margin: 0 12px 12px;
+    text-transform: uppercase;
+}
+
+.menu a {
+    display: block;
+    padding: 13px 15px;
+    margin-bottom: 7px;
+    color: #dbe5ff;
+    text-decoration: none;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.menu a:hover,
+.menu a.active {
+    background: #2563eb;
+}
+
+/* MAIN */
+
+.main {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    padding: 30px 35px;
+}
+
+.header h1 {
+    font-size: 28px;
+    color: #172554;
+}
+
+.header p {
+    color: #64748b;
+    margin-top: 5px;
+}
+
+/* SELECT */
+
+.select-card {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-top: 25px;
+    box-shadow: 0 4px 15px rgba(23,37,84,.05);
+}
+
+.select-card label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.select-card select {
+    width: 100%;
+    max-width: 450px;
+    padding: 12px;
+    border: 1px solid #d6deeb;
+    border-radius: 8px;
+    font-family: inherit;
+}
+
+/* SUMMARY */
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 17px;
+    margin-top: 20px;
+}
+
+.summary-card {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(23,37,84,.05);
+}
+
+.summary-card p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.summary-card h2 {
+    color: #172554;
+    font-size: 28px;
+    margin-top: 10px;
+}
+
+/* HISTORY */
+
+.card {
+    background: white;
+    margin-top: 20px;
+    padding: 23px;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(23,37,84,.05);
+}
+
+.card h2 {
+    color: #172554;
+    margin-bottom: 18px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: #f8fafc;
+    text-align: left;
+    padding: 13px;
+    color: #475569;
+}
+
+td {
+    padding: 14px 13px;
+    border-bottom: 1px solid #edf1f7;
+}
+
+.score {
+    font-weight: bold;
+    color: #2563eb;
+}
+
+.empty {
+    text-align: center;
+    padding: 40px;
+    color: #94a3b8;
+}
+
+@media(max-width:1000px) {
+
+    .summary {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+<div class="brand">
+
+<div class="brand-icon">
+🧠
+</div>
+
+<h2>
+AI Physiotherapy
+</h2>
+
+<p>
+Intelligent Rehabilitation System
+</p>
+
+</div>
+
+<div class="menu">
+
+<div class="menu-title">
+Main Menu
+</div>
+
+<a href="{{ url_for('dashboard') }}">
+▦ Dashboard
+</a>
+
+<a href="{{ url_for('patients') }}">
+👤 Patients
+</a>
+
+<a href="{{ url_for('exercises') }}">
+🏃 Exercises
+</a>
+
+<a href="{{ url_for('progress') }}"
+   class="active">
+📊 Progress
+</a>
+
+</div>
+
+</aside>
+
+
+<main class="main">
+
+<div class="header">
+
+<h1>
+Progress Monitoring
+</h1>
+
+<p>
+Track rehabilitation performance and exercise history.
+</p>
+
+</div>
+
+
+<!-- PATIENT SELECT -->
+
+<div class="select-card">
+
+<form method="GET"
+      action="{{ url_for('progress') }}">
+
+<label>
+Select Patient
+</label>
+
+<select
+    name="patient_id"
+    onchange="this.form.submit()"
+>
+
+<option value="">
+Choose patient
+</option>
+
+{% for patient in patients %}
+
+<option
+    value="{{ patient.patient_id }}"
+    {% if selected_patient == patient.patient_id %}
+        selected
+    {% endif %}
+>
+
+{{ patient.patient_id }}
+-
+{{ patient.patient_name }}
+
+</option>
+
+{% endfor %}
+
+</select>
+
+</form>
+
+</div>
+
+
+{% if selected_patient %}
+
+
+<!-- SUMMARY -->
+
+<div class="summary">
+
+<div class="summary-card">
+
+<p>
+Total Sessions
+</p>
+
+<h2>
+{{ patient_summary.total_sessions }}
+</h2>
+
+</div>
+
+
+<div class="summary-card">
+
+<p>
+Total Repetitions
+</p>
+
+<h2>
+{{ patient_summary.total_repetitions }}
+</h2>
+
+</div>
+
+
+<div class="summary-card">
+
+<p>
+Correct Repetitions
+</p>
+
+<h2>
+{{ patient_summary.correct_repetitions }}
+</h2>
+
+</div>
+
+
+<div class="summary-card">
+
+<p>
+Average Performance
+</p>
+
+<h2>
+{{ patient_summary.average_performance }}%
+</h2>
+
+</div>
+
+</div>
+
+
+<!-- HISTORY -->
+
+<div class="card">
+
+<h2>
+Exercise History
+</h2>
+
+<div class="table-wrapper">
+
+{% if results %}
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>
+Date
+</th>
+
+<th>
+Exercise
+</th>
+
+<th>
+Repetitions
+</th>
+
+<th>
+Correct
+</th>
+
+<th>
+Incorrect
+</th>
+
+<th>
+Performance
+</th>
+
+<th>
+Duration
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for result in results %}
+
+<tr>
+
+<td>
+{{ result.timestamp }}
+</td>
+
+<td>
+{{ result.exercise }}
+</td>
+
+<td>
+{{ result.repetitions }}
+</td>
+
+<td>
+{{ result.correct_repetitions }}
+</td>
+
+<td>
+{{ result.incorrect_repetitions }}
+</td>
+
+<td class="score">
+{{ result.performance_score }}%
+</td>
+
+<td>
+{{ result.duration_seconds }} sec
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+{% else %}
+
+<div class="empty">
+
+<h3>
+No Exercise Records
+</h3>
+
+<p>
+This patient has no rehabilitation sessions yet.
+</p>
+
+</div>
+
+{% endif %}
+
+</div>
+
+</div>
+
+{% else %}
+
+<div class="card">
+
+<div class="empty">
+
+<h2>
+Select a Patient
+</h2>
+
+<p>
+Choose a patient above to view rehabilitation progress.
+</p>
+
+</div>
+
+</div>
+
+{% endif %}
+
+</main>
+
+</div>
+
+</body>
+
+</html>
